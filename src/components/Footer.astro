@@ -1,0 +1,137 @@
+---
+/**
+ * ============================================================================
+ * FOOTER MINIMALISTA CON MARCA DE AGUA GIGANTE DINÁMICA (src/components/Footer.astro)
+ * ============================================================================
+ * Replica el icónico pie de página de Mainline:
+ * 1. Bloque CTA centrado de cierre.
+ * 2. Navegación + enlaces a redes sociales con flecha diagonal (`rel="noopener noreferrer"`).
+ * 3. Marca de agua tipográfica gigante generada dinámicamente desde `siteData.js`
+ *    (sin necesidad de editar ningún SVG fijo cuando cambias de cliente).
+ */
+
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { footerCta, business } = Astro.props;
+
+const ctaWhatsappUrl = buildWhatsAppUrl(business.whatsapp, footerCta.whatsappText);
+const currentYear = new Date().getFullYear();
+
+const navigation = [
+  { name: 'Servicios', href: '#servicios' },
+  { name: 'Capacidades', href: '#capacidades' },
+  { name: 'Casos', href: '#testimonios' },
+  { name: 'Planes', href: '#planes' },
+  { name: 'FAQ', href: '#preguntas' },
+];
+
+// Construimos dinámicamente solo las redes sociales activas en `siteData.js`
+const socialLinks = [
+  business.socials?.instagram && { name: 'Instagram', href: business.socials.instagram },
+  business.socials?.linkedin && { name: 'LinkedIn', href: business.socials.linkedin },
+  business.socials?.tiktok && { name: 'TikTok', href: business.socials.tiktok },
+  business.socials?.x && { name: 'X', href: business.socials.x },
+].filter(Boolean);
+
+const wordmark = business.shortWordmark || business.name;
+---
+
+<footer id="contacto" class="overflow-hidden pt-20 pb-8 sm:pt-24 lg:pt-28">
+  <div class="mx-auto flex max-w-6xl flex-col items-center gap-12 px-4 sm:px-6 lg:px-8">
+    {/* Bloque CTA centrado estilo Mainline */}
+    <div class="max-w-xl text-center">
+      <h2 class="font-heading text-3xl leading-tight font-semibold tracking-tight text-text sm:text-4xl lg:text-5xl">
+        {footerCta.title}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-text-muted">
+        {footerCta.subtitle}
+      </p>
+      <div class="mt-7">
+        <a
+          href={ctaWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {footerCta.buttonText}
+        </a>
+      </div>
+    </div>
+
+    {/* Navegación + Redes sociales centradas */}
+    <nav aria-label="Navegación del pie de página" class="flex flex-col items-center gap-4 text-center">
+      <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-text">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="transition-opacity hover:opacity-70">
+                {item.name}
+              </a>
+            </li>
+          ))
+        }
+        {
+          socialLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-0.5 transition-opacity hover:opacity-70"
+              >
+                <span>{item.name}</span>
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7m0 0H8m9 0v9" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      {/* Datos breves de contacto y créditos discretos */}
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-text-muted">
+        <span>{business.location}</span>
+        <span aria-hidden="true">·</span>
+        <span>{business.hours}</span>
+        {
+          business.email && (
+            <>
+              <span aria-hidden="true">·</span>
+              <a
+                href={`mailto:${business.email}`}
+                class="break-all underline decoration-border underline-offset-4 hover:text-text"
+              >
+                {business.email}
+              </a>
+            </>
+          )
+        }
+      </div>
+
+      <p class="text-xs text-text-muted/80">
+        © {currentYear} {business.name}. Sitio web estático desarrollado con Astro + Tailwind CSS.
+      </p>
+    </nav>
+  </div>
+
+  {/*
+    Marca de agua gigante dinámica estilo Mainline (reemplaza el SVG fijo de "mainline"):
+    `pb-14 sm:pb-4` deja espacio libre para el botón flotante de WhatsApp en pantallas 390px.
+  */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none mt-10 w-full overflow-hidden px-3 pb-14 text-center select-none sm:mt-14 sm:pb-4"
+  >
+    <p class="bg-gradient-to-b from-tint-strong/80 via-tint/60 to-transparent bg-clip-text font-heading text-[clamp(3.2rem,14vw,11rem)] leading-[0.88] font-bold tracking-tighter text-transparent lowercase">
+      {wordmark}
+    </p>
+  </div>
+</footer>

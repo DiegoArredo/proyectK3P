@@ -1,0 +1,65 @@
+---
+/**
+ * ============================================================================
+ * PÁGINA PRINCIPAL — PLANTILLA 3: ESTILO MAINLINE (src/pages/index.astro)
+ * ============================================================================
+ * Ensambla la arquitectura visual de Mainline en Astro puro (sin React):
+ * - Marco superior `<Background variant="top">` con Hero, Marcas, 3 Servicios y Grilla 2+3.
+ * - Sección intermedia de Testimonios editoriales sobre superficie limpia.
+ * - Marco inferior `<Background variant="bottom">` con Planes y FAQ categorizado.
+ * - Footer minimalista con marca de agua gigante dinámica + WhatsApp flotante.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Background from '../components/Background.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import ClientsStrip from '../components/ClientsStrip.astro';
+import FeaturedPillars from '../components/FeaturedPillars.astro';
+import BentoCapabilities from '../components/BentoCapabilities.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Pricing from '../components/Pricing.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+
+import { siteData } from '../data/siteData.js';
+---
+
+<BaseLayout seo={siteData.seo} businessName={siteData.business.name}>
+  {/* Barra flotante tipo pill con selector Claro / Oscuro */}
+  <Navbar business={siteData.business} />
+
+  <main id="contenido-principal">
+    {/* Bloque superior con marco degradado estilo Mainline */}
+    <Background variant="top">
+      <Hero hero={siteData.hero} business={siteData.business} />
+      <ClientsStrip clients={siteData.clients} />
+      <FeaturedPillars featured={siteData.featured} business={siteData.business} />
+      <BentoCapabilities capabilities={siteData.capabilities} />
+    </Background>
+
+    {/* Testimonios editoriales con fotografía */}
+    <Testimonials
+      section={siteData.testimonialsSection}
+      testimonials={siteData.testimonials}
+      business={siteData.business}
+    />
+
+    {/* Bloque inferior con marco degradado estilo Mainline */}
+    <Background variant="bottom">
+      <Pricing pricing={siteData.pricing} business={siteData.business} />
+      <Faq
+        section={siteData.faqSection}
+        categories={siteData.faqCategories}
+        business={siteData.business}
+      />
+    </Background>
+  </main>
+
+  {/* Footer centrado con marca de agua gigante generada desde siteData.js */}
+  <Footer footerCta={siteData.footerCta} business={siteData.business} />
+
+  {/* Botón flotante discreto y accesible de WhatsApp */}
+  <WhatsAppFloat business={siteData.business} />
+</BaseLayout>

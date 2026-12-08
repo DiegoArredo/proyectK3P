@@ -1,0 +1,121 @@
+---
+/**
+ * ============================================================================
+ * TARJETA UNIFICADA DE 3 COLUMNAS (src/components/FeaturedPillars.astro)
+ * ============================================================================
+ * Replica la icónica sección `Features` de Mainline:
+ * - Línea punteada superior con lema en fuente monoespaciada.
+ * - Encabezado en 2 columnas (`h2` izquierda, bajada derecha).
+ * - Un gran contenedor `rounded-3xl` con 3 servicios divididos por `DashedLine`
+ *   verticales y botones circulares que derivan directo a WhatsApp por servicio.
+ */
+
+import DashedLine from './DashedLine.astro';
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { featured, business } = Astro.props;
+---
+
+<section id="servicios" class="pb-20 sm:pb-24 lg:pb-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {/* Separador punteado superior con etiqueta monoespaciada centrada */}
+    <div class="relative flex items-center justify-center">
+      <DashedLine orientation="horizontal" />
+      {
+        featured.eyebrow && (
+          <span class="absolute rounded-full bg-surface-muted px-3.5 py-1 font-mono text-xs font-medium tracking-wider text-text-muted uppercase">
+            {featured.eyebrow}
+          </span>
+        )
+      }
+    </div>
+
+    {/* Encabezado en 2 columnas en escritorio */}
+    <div class="mx-auto mt-12 grid max-w-4xl items-center gap-4 lg:mt-20 lg:grid-cols-2 lg:gap-10">
+      <h2 class="font-heading text-2xl leading-tight font-semibold tracking-tight text-text sm:text-3xl lg:text-4xl">
+        {featured.title}
+      </h2>
+      <p class="text-base leading-relaxed text-text-muted">
+        {featured.subtitle}
+      </p>
+    </div>
+
+    {/* Gran tarjeta unificada con 3 columnas divididas por DashedLine */}
+    <div class="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-xs lg:mt-16">
+      <div class="flex flex-col md:flex-row">
+        {
+          featured.items.map((item, index) => {
+            const itemWhatsappUrl = buildWhatsAppUrl(
+              business.whatsapp,
+              item.whatsappText || `Hola ${business.name}, quiero consultar por: ${item.title}`
+            );
+            const isLast = index === featured.items.length - 1;
+
+            return (
+              <div class="flex flex-1 flex-col md:flex-row">
+                <article class="flex flex-1 flex-col justify-between p-5 sm:p-6 lg:p-7">
+                  {/* Imagen 4:3 con difuminado inferior hacia el fondo de la tarjeta */}
+                  <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-muted">
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt || item.title}
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card/70 to-transparent"
+                    />
+                  </div>
+
+                  {/* Etiqueta + Título + Flecha circular a WhatsApp */}
+                  <a
+                    href={itemWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group mt-6 flex items-end justify-between gap-4 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                  >
+                    <div>
+                      {item.tag && (
+                        <span class="font-mono text-xs font-medium tracking-wide text-text-muted uppercase">
+                          {item.tag}
+                        </span>
+                      )}
+                      <h3 class="mt-1.5 font-heading text-xl leading-snug font-bold text-text transition-colors group-hover:text-text-muted">
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <span
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    >
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" />
+                      </svg>
+                    </span>
+                  </a>
+                </article>
+
+                {/* Separador punteado entre columnas (vertical en tablet/desktop, horizontal en celular) */}
+                {!isLast && (
+                  <>
+                    <div class="hidden md:block">
+                      <DashedLine orientation="vertical" />
+                    </div>
+                    <div class="block px-5 md:hidden">
+                      <DashedLine orientation="horizontal" />
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>

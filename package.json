@@ -1,0 +1,17 @@
+{
+  "name": "plantilla-mainline-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Plantilla One-Page white-label inspirada en Mainline, reescrita en Astro 7 puro y Tailwind CSS 4 con modo claro/oscuro para agencias, consultoras y negocios modernos en Chile.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

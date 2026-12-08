@@ -1,0 +1,87 @@
+---
+/**
+ * ============================================================================
+ * LAYOUT BASE CON MODO CLARO/OSCURO (src/layouts/BaseLayout.astro)
+ * ============================================================================
+ * Equivalente a `base.html` en Django:
+ * - El bloque frontmatter (`---`) se ejecuta solo en build.
+ * - Incluye un script inline mínimo en `<head>` que aplica la clase `.dark`
+ *   antes del primer pintado para evitar cualquier parpadeo de color.
+ * - `<slot />` inserta el contenido de `src/pages/index.astro`.
+ */
+
+import '../styles/global.css';
+
+const { seo, businessName } = Astro.props;
+const canonicalUrl = seo.siteUrl.replace(/\/+$/, '') + '/';
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141417" />
+
+    {/* SEO principal */}
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {/* OpenGraph para vista previa profesional al compartir en WhatsApp, LinkedIn y redes */}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content={businessName} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:image" content={seo.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    {/* Twitter / X Card */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={seo.ogImage} />
+
+    {/* Google Fonts: DM Sans (display Mainline) + Inter (cuerpo) + JetBrains Mono (etiquetas) */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    {/*
+      Script anti-parpadeo de tema (`is:inline` le dice a Astro que lo deje directo en <head>):
+      lee si el usuario ya eligió modo claro/oscuro en `localStorage`; si no, usa el modo claro
+      por defecto de Mainline (o puedes cambiar a `window.matchMedia` si prefieres automático).
+    */}
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          // Ignoramos si el navegador bloquea localStorage en modo privado estricto
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="min-h-screen bg-surface text-text antialiased transition-colors duration-200 selection:bg-tint selection:text-text">
+    {/* Enlace accesible para teclado */}
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <slot />
+  </body>
+</html>

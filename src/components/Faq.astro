@@ -1,0 +1,79 @@
+---
+/**
+ * ============================================================================
+ * PREGUNTAS FRECUENTES CATEGORIZADAS (src/components/Faq.astro)
+ * ============================================================================
+ * Replica el FAQ de 2 columnas con categorías de Mainline, pero usando
+ * etiquetas nativas HTML5 `<details>` y `<summary>` en lugar de Radix/React
+ * (0 KB de JavaScript).
+ */
+
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { section, categories, business } = Astro.props;
+const whatsappUrl = buildWhatsAppUrl(business.whatsapp, business.defaultWhatsappText);
+---
+
+<section id="preguntas" class="py-20 sm:py-24 lg:py-32">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+      {/* Columna izquierda */}
+      <div class="space-y-4 lg:col-span-5">
+        <h2 class="font-heading text-3xl font-semibold tracking-tight text-text sm:text-4xl lg:text-5xl">
+          {section.title}
+        </h2>
+        <p class="max-w-md text-base leading-relaxed text-text-muted">
+          {section.subtitle}{' '}
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-text underline decoration-border underline-offset-4 transition-colors hover:decoration-text"
+          >
+            {section.contactLinkLabel}
+          </a>.
+        </p>
+      </div>
+
+      {/* Columna derecha: categorías + acordeón nativo `<details>` */}
+      <div class="space-y-8 lg:col-span-7">
+        {
+          categories.map((category, categoryIndex) => (
+            <div>
+              <h3 class="border-b border-border pb-3 font-mono text-xs font-medium tracking-wider text-text-muted uppercase">
+                {category.title}
+              </h3>
+
+              <div class="divide-y divide-border">
+                {category.questions.map((item, questionIndex) => (
+                  <details
+                    open={categoryIndex === 0 && questionIndex === 0}
+                    class="group py-4"
+                  >
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-heading text-base font-semibold text-text transition-colors hover:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                      <span>{item.question}</span>
+                      <svg
+                        class="h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 group-open:rotate-180"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                      </svg>
+                    </summary>
+
+                    <p class="pt-3 pr-6 text-sm leading-relaxed text-text-muted sm:text-base">
+                      {item.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

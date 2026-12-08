@@ -1,0 +1,19 @@
+---
+/**
+ * ============================================================================
+ * LÍNEA PUNTEADA DIFUMINADA (src/components/DashedLine.astro)
+ * ============================================================================
+ * Elemento arquitectónico distintivo de Mainline para separar columnas y
+ * bloques con líneas punteadas que se desvanecen suavemente en sus extremos.
+ */
+
+const { orientation = 'horizontal', className = '' } = Astro.props;
+const isHorizontal = orientation === 'horizontal';
+---
+
+<div
+  aria-hidden="true"
+  class={`relative text-text-muted/45 ${isHorizontal ? 'h-px w-full' : 'h-full w-px'} ${className}`}
+>
+  <div class={isHorizontal ? 'mainline-dashed-h' : 'mainline-dashed-v'}></div>
+</div>

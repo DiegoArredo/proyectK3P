@@ -1,0 +1,91 @@
+---
+/**
+ * ============================================================================
+ * TESTIMONIOS EDITORIALES CON FOTO (src/components/Testimonials.astro)
+ * ============================================================================
+ * Replica el bloque de reseñas con fotografía superior de Mainline.
+ * Truco mobile-first con 0 JavaScript:
+ * En celular usa `snap-x snap-mandatory overflow-x-auto` para ofrecer un carrusel
+ * deslizable nativo; desde tablet/desktop (`md:grid md:grid-cols-3`) se despliega
+ * como grilla fija de 3 columnas.
+ */
+
+import DashedLine from './DashedLine.astro';
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { section, testimonials, business } = Astro.props;
+const whatsappUrl = buildWhatsAppUrl(business.whatsapp, business.defaultWhatsappText);
+---
+
+<section id="testimonios" class="py-20 sm:py-24 lg:py-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {/* Encabezado alineado a la izquierda estilo Mainline */}
+    <div class="max-w-xl space-y-4">
+      <h2 class="font-heading text-2xl leading-tight font-semibold tracking-tight text-text sm:text-3xl lg:text-4xl">
+        {section.title}
+      </h2>
+      <p class="text-base leading-relaxed text-text-muted">
+        {section.subtitle}
+      </p>
+      <div class="pt-1">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text shadow-xs transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span>{section.ctaLabel}</span>
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    {/* Tarjetas: swipe nativo en celular, grilla 3 columnas en tablet/desktop */}
+    <div class="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-14 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
+      {
+        testimonials.map((item) => (
+          <figure class="flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border/70 bg-surface-muted md:w-auto">
+            <div class="aspect-[6/5] w-full overflow-hidden bg-surface">
+              <img
+                src={item.image}
+                alt={item.imageAlt || item.author}
+                width="600"
+                height="520"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover object-top"
+              />
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between gap-6 p-6">
+              <blockquote class="font-heading text-lg leading-snug font-medium text-text sm:text-xl">
+                “{item.quote}”
+              </blockquote>
+
+              <figcaption class="space-y-0.5">
+                <p class="text-sm font-semibold text-text">
+                  {item.author} · {item.role}
+                </p>
+                <p class="text-xs text-text-muted">{item.company}</p>
+              </figcaption>
+            </div>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+
+  {/* Línea punteada inferior centrada característica de Mainline */}
+  <div class="mx-auto mt-20 max-w-4xl px-4 sm:px-6 lg:mt-24">
+    <DashedLine orientation="horizontal" />
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+/**
+ * ============================================================================
+ * CONTENEDOR DEGRADADO MAINLINE (src/components/Background.astro)
+ * ============================================================================
+ * Replica el marco característico de Mainline: un lienzo con esquinas muy
+ * redondeadas (`rounded-t-[2rem]`) y un degradado sutil usando `--brand-tint`.
+ * Envuelve grupos de secciones mediante `<slot />`.
+ */
+
+const { variant = 'top', className = '' } = Astro.props;
+
+const variantClasses =
+  variant === 'bottom'
+    ? 'rounded-t-2xl rounded-b-[2rem] bg-gradient-to-b from-surface via-surface to-tint/60'
+    : 'rounded-t-[2rem] rounded-b-2xl bg-gradient-to-b from-tint/60 via-surface via-25% to-surface-muted/85';
+---
+
+<div class={`relative mx-2.5 mt-2.5 overflow-hidden lg:mx-4 ${variantClasses} ${className}`}>
+  <slot />
+</div>

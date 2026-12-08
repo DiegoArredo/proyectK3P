@@ -1,0 +1,132 @@
+---
+/**
+ * ============================================================================
+ * HERO ASIMÉTRICO ESTILO MAINLINE (src/components/Hero.astro)
+ * ============================================================================
+ * Izquierda: titular display grande + bajada + doble CTA.
+ * Derecha: 4 pilares separados por `DashedLine` (vertical en desktop, horizontal en móvil).
+ * Abajo: fotografía panorámica con `fetchpriority="high"` para máximo puntaje LCP.
+ */
+
+import DashedLine from './DashedLine.astro';
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { hero, business } = Astro.props;
+const whatsappUrl = buildWhatsAppUrl(business.whatsapp, hero.whatsappText);
+---
+
+<section id="inicio" class="pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {/* Fila superior asimétrica */}
+    <div class="flex flex-col justify-between gap-10 lg:flex-row lg:gap-16">
+      {/* Columna izquierda: titular y botones */}
+      <div class="flex-1">
+        <h1 class="max-w-xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-text sm:text-4xl lg:text-5xl">
+          {hero.title}
+        </h1>
+
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg lg:text-xl">
+          {hero.subtitle}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+          >
+            <span>{hero.primaryCta}</span>
+          </a>
+
+          <a
+            href="#planes"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-gradient-to-r from-surface to-transparent px-5 py-3.5 text-sm font-semibold text-text shadow-xs transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+          >
+            <span>{hero.secondaryCta}</span>
+            <svg
+              class="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      {/* Columna derecha: 4 pilares con separador punteado estilo Mainline */}
+      <div class="relative flex flex-1 flex-col justify-center space-y-5 pt-8 lg:pt-0 lg:pl-12">
+        <DashedLine orientation="vertical" className="absolute top-0 left-0 hidden lg:block" />
+        <DashedLine orientation="horizontal" className="absolute top-0 left-0 lg:hidden" />
+
+        {
+          hero.pillars.map((pillar) => (
+            <div class="flex items-start gap-3.5 lg:gap-4">
+              <span
+                class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface/80 text-text"
+                aria-hidden="true"
+              >
+                {pillar.icon === 'compass' && (
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+                  </svg>
+                )}
+                {pillar.icon === 'layers' && (
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 9 4.5-9 4.5-9-4.5L12 3Zm0 9 9 4.5-9 4.5-9-4.5" />
+                  </svg>
+                )}
+                {pillar.icon === 'zap' && (
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                  </svg>
+                )}
+                {pillar.icon === 'chart' && (
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m6 10V4m6 16v-7m4 7v-4" />
+                  </svg>
+                )}
+                {!['compass', 'layers', 'zap', 'chart'].includes(pillar.icon) && (
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+                  </svg>
+                )}
+              </span>
+
+              <div>
+                <h2 class="font-body text-sm font-semibold text-text sm:text-base">
+                  {pillar.title}
+                </h2>
+                <p class="mt-0.5 max-w-sm text-sm leading-relaxed text-text-muted">
+                  {pillar.description}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    {/* Fotografía principal panorámica debajo del bloque split */}
+    <div class="mt-12 overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-lg sm:mt-16 lg:mt-20">
+      {/*
+        Performance LCP: imagen principal del Hero con `fetchpriority="high"` y `loading="eager"`.
+      */}
+      <img
+        src={hero.image}
+        alt={hero.imageAlt}
+        width="1400"
+        height="840"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="aspect-[16/10] w-full object-cover"
+      />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,155 @@
+/*
+ * ============================================================================
+ * ESTILOS GLOBALES Y TEMA MAINLINE WHITE-LABEL (Tailwind CSS v4 + Dark Mode)
+ * ============================================================================
+ * ¿Cómo funciona el modo claro/oscuro + rebranding en 1 minuto?
+ * 1. Definimos las variables reales `--brand-*` en `:root` (modo claro) y `.dark` (modo oscuro).
+ * 2. `@theme inline` conecta esas variables con las clases utilitarias de Tailwind:
+ *      - `bg-surface`, `bg-surface-muted`, `bg-card`
+ *      - `bg-primary`, `text-primary-foreground`, `bg-tint`
+ *      - `text-text`, `text-text-muted`, `border-border`
+ *      - `font-heading`, `font-body`, `font-mono`
+ * 3. Al usar nombres distintos (`--brand-*` -> `--color-*`), evitamos ciclos CSS
+ *    y todos los colores cambian al instante al activar/desactivar `.dark` en `<html>`.
+ *
+ * Tip de personalización rápida:
+ * Cambia `--brand-tint` (el brillo cálido característico de Mainline usado en
+ * `<Background>`, el plan destacado y la marca de agua del Footer) y
+ * `--brand-primary` para adaptar toda la estética a un nuevo cliente.
+ */
+
+@import "tailwindcss";
+
+/* Habilita variantes `dark:...` controladas por la clase `.dark` en `<html>` */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* ---- Identidad principal (Modo Claro — Estilo Mainline) ---- */
+  --brand-primary: #141417;            /* Botones principales de altísimo contraste */
+  --brand-primary-hover: #2C2C33;
+  --brand-primary-foreground: #FFFFFF;
+
+  --brand-tint: #E5D8B5;               /* Brillo arena/champagne icónico de Mainline */
+  --brand-tint-strong: #C9B582;        /* Versión más marcada para bordes y marca de agua */
+
+  /* ---- Superficies y tipografía ---- */
+  --brand-surface: #FFFFFF;
+  --brand-surface-muted: #F4F4F5;
+  --brand-card: #FFFFFF;
+  --brand-text: #111113;
+  --brand-text-muted: #52525B;         /* Contraste > 7.3:1 sobre blanco (WCAG AAA) */
+  --brand-border: #E4E4E7;
+
+  /* ---- WhatsApp accesible (WCAG AA con texto blanco) ---- */
+  --brand-whatsapp: #157A3E;
+  --brand-whatsapp-hover: #116232;
+}
+
+.dark {
+  /* ---- Identidad principal (Modo Oscuro — Obsidiana arquitectónica) ---- */
+  --brand-primary: #FAFAFA;
+  --brand-primary-hover: #E4E4E7;
+  --brand-primary-foreground: #111113;
+
+  --brand-tint: #3B3222;               /* Brillo bronce suave sobre fondo oscuro */
+  --brand-tint-strong: #6A593C;
+
+  /* ---- Superficies y tipografía oscuras ---- */
+  --brand-surface: #0D0D10;
+  --brand-surface-muted: #16161B;
+  --brand-card: #131317;
+  --brand-text: #FAFAFA;
+  --brand-text-muted: #A1A1AA;         /* Contraste > 7.2:1 sobre obsidiana */
+  --brand-border: rgba(255, 255, 255, 0.12);
+}
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-foreground: var(--brand-primary-foreground);
+  --color-tint: var(--brand-tint);
+  --color-tint-strong: var(--brand-tint-strong);
+
+  --color-surface: var(--brand-surface);
+  --color-surface-muted: var(--brand-surface-muted);
+  --color-card: var(--brand-card);
+  --color-text: var(--brand-text);
+  --color-text-muted: var(--brand-text-muted);
+  --color-border: var(--brand-border);
+
+  --color-whatsapp: var(--brand-whatsapp);
+  --color-whatsapp-hover: var(--brand-whatsapp-hover);
+
+  --font-heading: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Evita scroll horizontal en pantallas de 390px sin interferir con elementos fijos */
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--brand-surface);
+    color: var(--brand-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* Característica tipográfica original de Mainline para DM Sans (glifo "a" estilizado) */
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+    font-feature-settings: "ss02" on, "ss03" on, "ss04" on;
+  }
+
+  /* Compensa la altura de la barra flotante superior al hacer clic en links de ancla */
+  section[id],
+  footer[id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+/* Oculta el triángulo nativo de `<summary>` porque renderizamos nuestro propio ícono SVG */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+ * Clases auxiliares para las líneas punteadas difuminadas de Mainline (`DashedLine.astro`).
+ * Usar CSS nativo aquí evita dependencias externas y funciona en modo claro y oscuro.
+ */
+.mainline-dashed-h {
+  height: 1px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 4px,
+    currentColor 4px,
+    currentColor 10px
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 20%, black 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 20%, black 80%, transparent);
+}
+
+.mainline-dashed-v {
+  height: 100%;
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent,
+    transparent 4px,
+    currentColor 4px,
+    currentColor 10px
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 20%, black 80%, transparent);
+  mask-image: linear-gradient(180deg, transparent, black 20%, black 80%, transparent);
+}

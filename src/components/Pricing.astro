@@ -1,0 +1,176 @@
+---
+/**
+ * ============================================================================
+ * PLANES Y PRECIOS CON SWITCH OPCIONAL (src/components/Pricing.astro)
+ * ============================================================================
+ * Replica las 3 tarjetas de precios de Mainline con el plan central resaltado
+ * mediante `ring-4 ring-tint`. Incluye un switch liviano (Proyecto único / Fee
+ * mensual) en JS nativo mínimo que puede desactivarse desde `siteData.js`.
+ */
+
+import { buildWhatsAppUrl } from '../utils/whatsapp.js';
+
+const { pricing, business } = Astro.props;
+const showToggle = pricing.toggle?.enabled;
+---
+
+<section id="planes" class="py-20 sm:py-24 lg:py-32">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    {/* Encabezado centrado */}
+    <div class="mx-auto max-w-xl text-center">
+      <h2 class="font-heading text-3xl font-semibold tracking-tight text-text sm:text-4xl lg:text-5xl">
+        {pricing.title}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-text-muted">
+        {pricing.subtitle}
+      </p>
+
+      {/* Switch de modalidad opcional (controlado con ~15 líneas de JS nativo) */}
+      {
+        showToggle && (
+          <div
+            role="group"
+            aria-label="Modalidad de contratación"
+            class="mt-8 inline-flex items-center rounded-full border border-border bg-card p-1 shadow-2xs"
+          >
+            <button
+              type="button"
+              data-pricing-mode="primary"
+              aria-pressed="true"
+              class="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors sm:text-sm"
+            >
+              {pricing.toggle.primaryLabel}
+            </button>
+            <button
+              type="button"
+              data-pricing-mode="alt"
+              aria-pressed="false"
+              class="rounded-full px-4 py-2 text-xs font-semibold text-text-muted transition-colors hover:text-text sm:text-sm"
+            >
+              {pricing.toggle.altLabel}
+            </button>
+          </div>
+        )
+      }
+    </div>
+
+    {/* 3 tarjetas de planes (`grid-cols-1 md:grid-cols-3`) */}
+    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-16">
+      {
+        pricing.plans.map((plan) => {
+          const planWhatsappUrl = buildWhatsAppUrl(
+            business.whatsapp,
+            plan.whatsappText || `Hola ${business.name}, quiero cotizar el plan ${plan.name}.`
+          );
+
+          return (
+            <article
+              class={`flex flex-col rounded-2xl border bg-card p-6 shadow-xs transition-shadow hover:shadow-md ${
+                plan.highlighted
+                  ? 'border-tint-strong ring-4 ring-tint'
+                  : 'border-border'
+              }`}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-heading text-lg font-bold text-text">{plan.name}</h3>
+                {plan.badge && (
+                  <span class="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-text">
+                    {plan.badge}
+                  </span>
+                )}
+              </div>
+
+              {/* Precio dinámico (actualizado por el switch si está habilitado) */}
+              <div class="mt-4">
+                <p
+                  data-plan-price
+                  data-primary={plan.primaryPrice}
+                  data-alt={plan.altPrice}
+                  class="font-heading text-3xl font-bold tracking-tight text-text"
+                >
+                  {plan.primaryPrice}
+                </p>
+                <p
+                  data-plan-period
+                  data-primary={plan.primaryPeriod}
+                  data-alt={plan.altPeriod}
+                  class="mt-1 text-xs font-medium text-text-muted"
+                >
+                  {plan.primaryPeriod}
+                </p>
+              </div>
+
+              <p class="mt-4 text-sm leading-relaxed text-text-muted">
+                {plan.description}
+              </p>
+
+              {/* Lista de beneficios incluidos */}
+              <ul class="mt-6 flex-1 space-y-3 border-t border-border pt-6 text-sm text-text-muted">
+                {plan.features.map((feature) => (
+                  <li class="flex items-start gap-2.5">
+                    <svg
+                      class="mt-0.5 h-4 w-4 shrink-0 text-text"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+                    </svg>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={planWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`mt-8 inline-flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  plan.highlighted
+                    ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
+                    : 'border border-border bg-surface text-text hover:bg-surface-muted'
+                }`}
+              >
+                {pricing.ctaLabel}
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+{/* Script mínimo en navegador para alternar precios Proyecto único / Fee mensual */}
+<script>
+  const modeButtons = document.querySelectorAll('[data-pricing-mode]');
+  const priceNodes = document.querySelectorAll('[data-plan-price]');
+  const periodNodes = document.querySelectorAll('[data-plan-period]');
+
+  modeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const mode = button.getAttribute('data-pricing-mode');
+      if (!mode) return;
+
+      modeButtons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-pricing-mode') === mode;
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.classList.toggle('bg-primary', isActive);
+        btn.classList.toggle('text-primary-foreground', isActive);
+        btn.classList.toggle('text-text-muted', !isActive);
+      });
+
+      priceNodes.forEach((node) => {
+        const nextPrice = node.getAttribute(`data-${mode}`);
+        if (nextPrice) node.textContent = nextPrice;
+      });
+
+      periodNodes.forEach((node) => {
+        const nextPeriod = node.getAttribute(`data-${mode}`);
+        if (nextPeriod) node.textContent = nextPeriod;
+      });
+    });
+  });
+</script>

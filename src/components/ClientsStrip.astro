@@ -1,0 +1,34 @@
+---
+/**
+ * ============================================================================
+ * FRANJA DE MARCAS / CLIENTES (src/components/ClientsStrip.astro)
+ * ============================================================================
+ * Versión 100 % white-label del bloque `Logos` de Mainline: en vez de depender
+ * de 9 archivos SVG externos, renderiza marcas tipográficas limpias editables
+ * directamente desde `siteData.clients.items`.
+ */
+
+const { clients } = Astro.props;
+---
+
+<section aria-label="Empresas que confían en nosotros" class="pb-16 sm:pb-20 lg:pb-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <h2 class="font-heading text-xl leading-snug font-semibold text-text sm:text-2xl lg:text-3xl">
+        {clients.title}
+        <span class="mt-1 block text-text-muted">{clients.subtitle}</span>
+      </h2>
+    </div>
+
+    {/* Grilla limpia: 2 columnas en celular, 4 en tablet/desktop */}
+    <ul class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:mt-14 lg:gap-5">
+      {
+        clients.items.map((brand) => (
+          <li class="flex items-center justify-center rounded-xl border border-border/70 bg-surface/60 px-4 py-4 text-center font-heading text-sm font-semibold tracking-tight text-text-muted transition-colors hover:border-border hover:text-text sm:text-base">
+            {brand}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
